@@ -9,7 +9,6 @@ import {
   Lightbulb,
   MapPin,
   PlugZap,
-  RefreshCw,
   ShowerHead,
   TrendingDown,
   Zap,
@@ -18,6 +17,12 @@ import { HeroDashboard } from "@/components/hero-dashboard";
 import { SavingsPreview } from "@/components/savings-preview";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import {
+  formatPeakWindow,
+  PEAK_HOURS_NOTE,
+  PEAK_HOURS_SOURCE_LABEL,
+  PEAK_SEASONS,
+} from "@/lib/peak-hours";
 
 const marqueeItems = [
   { icon: MapPin, label: "Area-wise load-shedding" },
@@ -119,7 +124,7 @@ const steps = [
     number: "03",
     icon: Gauge,
     title: "Set your peak guard",
-    copy: "Add your peak-hour rate and let the 80W rule flag heavy loads during costly hours.",
+    copy: "Karachi's K-Electric peak hours are built in, and the 80W rule flags heavy loads during costly windows.",
   },
   {
     number: "04",
@@ -706,23 +711,44 @@ export default function Home() {
                 something lighter.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-2.5">
-                {[
-                  { icon: Clock, label: "Peak hours flagged" },
-                  { icon: Gauge, label: "80W cutoff" },
-                  { icon: RefreshCw, label: "Lower-watt swaps" },
-                ].map((chip) => {
-                  const Icon = chip.icon;
-                  return (
-                    <span
-                      key={chip.label}
-                      className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-[#fbf8ef] px-3.5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em]"
+              <div className="mt-8 max-w-lg">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70">
+                    {PEAK_HOURS_SOURCE_LABEL} peak hours
+                  </p>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/25 bg-[#fbf8ef]/75 px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-ink/70">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    Seasonal schedule
+                  </span>
+                </div>
+
+                <ul
+                  aria-label="K-Electric Karachi peak hours by season"
+                  className="mt-3 divide-y-2 divide-ink/10 overflow-hidden rounded-2xl border-2 border-ink bg-[#fbf8ef]"
+                >
+                  {PEAK_SEASONS.map((season) => (
+                    <li
+                      key={season.id}
+                      className="flex flex-col gap-1.5 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                     >
-                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                      {chip.label}
-                    </span>
-                  );
-                })}
+                      <div>
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-ink/65">
+                          {season.label}
+                        </p>
+                        <p className="mt-1 text-[11px] leading-snug text-ink/65">
+                          {season.durationHours} hours · higher ToU rate
+                        </p>
+                      </div>
+                      <p className="whitespace-nowrap font-display text-xl font-bold leading-none tracking-[-0.03em] sm:text-[1.3rem]">
+                        {formatPeakWindow(season)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="mt-3 text-xs leading-relaxed text-ink/70">
+                  {PEAK_HOURS_NOTE}
+                </p>
               </div>
             </div>
 
@@ -783,9 +809,10 @@ export default function Home() {
                   })}
                 </ul>
 
-                <p className="mt-4 text-[11px] leading-relaxed text-ink/60">
-                  Sample timings and rates. Real peak hours and your own peak
-                  rate will be configurable in the app.
+                <p className="mt-4 text-[11px] leading-relaxed text-ink/65">
+                  Sample appliances and actions. Peak hours follow
+                  K-Electric&apos;s Karachi schedule by season; your peak rate
+                  will be configurable in the app.
                 </p>
               </div>
             </div>

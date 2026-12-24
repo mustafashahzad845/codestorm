@@ -98,8 +98,8 @@ export function SiteFooter() {
         <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <p>© {COPYRIGHT_YEAR} ElectriSave. All rights reserved.</p>
           <p>
-            Schedules, timings, and savings shown on this page are illustrative
-            previews.
+            Area schedules, rates, and savings shown are illustrative. Karachi
+            peak hours follow K-Electric&apos;s seasonal schedule.
           </p>
         </div>
       </div>

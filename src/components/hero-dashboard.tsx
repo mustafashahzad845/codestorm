@@ -7,6 +7,11 @@ import {
   PlugZap,
   Timer,
 } from "lucide-react";
+import { PEAK_HOURS_SOURCE_LABEL, PEAK_SEASONS } from "@/lib/peak-hours";
+
+// The dashboard preview shows the November–March (winter) schedule, which
+// includes December. Both seasonal windows are listed in the peak-hours section.
+const previewSeason = PEAK_SEASONS[0];
 
 const swaps = [
   {
@@ -52,7 +57,7 @@ export function HeroDashboard() {
                   My home
                 </p>
                 <p className="mt-0.5 text-[10px] leading-none text-white/60">
-                  Green Park · Block B
+                  {PEAK_HOURS_SOURCE_LABEL}
                 </p>
               </div>
             </div>
@@ -108,12 +113,12 @@ export function HeroDashboard() {
                   Peak hours
                 </div>
                 <p className="relative mt-3 font-display text-[1.45rem] font-bold leading-[1.05] tracking-tight sm:text-[1.6rem]">
-                  06:00 –
+                  {previewSeason.startLabel} –
                   <br />
-                  10:00 PM
+                  {previewSeason.endLabel}
                 </p>
                 <p className="relative mt-2.5 text-[11px] font-semibold text-ink/70">
-                  80W guard is on
+                  {previewSeason.shortLabel} · 80W guard
                 </p>
               </div>
             </div>
@@ -184,10 +189,11 @@ export function HeroDashboard() {
         </span>
         <div className="min-w-0">
           <p className="text-[13px] font-semibold leading-tight">
-            Peak hours start in 1h 24m
+            Peak hours start at {previewSeason.startLabel}
           </p>
           <p className="mt-1 text-[11px] leading-snug text-ink/60">
-            Pause the iron. Switch to lower-watt fans.
+            {previewSeason.shortLabel} in Karachi · Pause the iron, swap the
+            fan.
           </p>
         </div>
       </div>

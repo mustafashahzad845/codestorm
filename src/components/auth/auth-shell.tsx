@@ -11,6 +11,10 @@ import {
   Zap,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { PEAK_HOURS_SOURCE_LABEL, PEAK_SEASONS } from "@/lib/peak-hours";
+
+// Preview card uses the November–March schedule (which includes December).
+const previewSeason = PEAK_SEASONS[0];
 
 type AuthShellProps = {
   variant: "login" | "signup";
@@ -109,7 +113,7 @@ export function AuthShell({ variant, children }: AuthShellProps) {
                       Tonight&apos;s plan
                     </p>
                     <p className="mt-0.5 text-[10px] leading-none text-white/60">
-                      Green Park · Block B
+                      {PEAK_HOURS_SOURCE_LABEL}
                     </p>
                   </div>
                 </div>
@@ -132,6 +136,7 @@ export function AuthShell({ variant, children }: AuthShellProps) {
                     <br />
                     07:00 PM
                   </p>
+                  <p className="mt-2 text-[10px] text-white/60">Sample cut</p>
                 </div>
 
                 <div className="rounded-2xl bg-volt p-3.5 text-ink">
@@ -140,9 +145,12 @@ export function AuthShell({ variant, children }: AuthShellProps) {
                     Peak hours
                   </div>
                   <p className="mt-2.5 font-display text-[1.3rem] font-bold leading-[1.08] tracking-tight">
-                    06:00 –
+                    {previewSeason.startLabel} –
                     <br />
-                    10:00 PM
+                    {previewSeason.endLabel}
+                  </p>
+                  <p className="mt-2 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-ink/70">
+                    {previewSeason.shortLabel} · 4 hrs
                   </p>
                 </div>
               </div>

@@ -41,10 +41,21 @@ npm start       # serve the production build
 - **Why ElectriSave** — area-wise load-shedding, appliance-level clarity, and smarter swaps.
 - **Interactive savings preview** — pick an appliance, adjust daily hours, and see estimated kWh saved per month. Uses simple `watts × hours × 30 / 1000` math. All wattages are illustrative.
 - **Feature bento** — load-shedding timeline, appliance register, watt-wise swap card, and bill forecast preview.
-- **80W peak-hour rule** — sample playbook showing what to pause, shift, swap, or run safely.
+- **80W peak-hour rule** — K-Electric Karachi peak windows (6–10 PM Nov–Mar, 6:30–10:30 PM Apr–Oct) with a sample playbook showing what to pause, shift, swap, or run safely.
 - **How it works + final CTA** and footer.
 
-> Schedules, timings, savings numbers, and peak rates shown on the page are preview/sample data. They will be replaced by database-backed data and configurable peak-hour rates in later phases.
+> Area schedules, rates, and savings numbers shown on the page are preview/sample data. Karachi peak-hour timings follow K-Electric's seasonal schedule; your own peak rate will be configurable in a later phase.
+
+### Karachi peak hours (K-Electric)
+
+Peak windows live in `src/lib/peak-hours.ts` and use Pakistan Standard Time (`Asia/Karachi`):
+
+| Season | Months | Peak hours (higher ToU rate) |
+| --- | --- | --- |
+| Winter | November – March (includes December) | 6:00 PM – 10:00 PM |
+| Summer | April – October | 6:30 PM – 10:30 PM |
+
+These apply to eligible Time-of-Use connections for 4 hours each day. The hero and auth preview cards show the November–March window (the current season in December); the peak-hours section lists both seasons.
 
 ## Login and signup pages
 
@@ -84,6 +95,7 @@ src/
       signup-form.tsx        # Signup form + live checklist (client)
   lib/
     auth-validation.ts       # Shared form validation helpers
+    peak-hours.ts            # K-Electric Karachi seasonal peak-hour config
 ```
 
 ## Brand
