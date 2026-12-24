@@ -2,9 +2,18 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, CircleAlert, Mail, UserRound } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  Check,
+  CircleAlert,
+  LoaderCircle,
+  Mail,
+  UserRound,
+} from "lucide-react";
 import { AuthField, PasswordField } from "@/components/auth/auth-field";
 import { FormNotice } from "@/components/auth/form-notice";
+import { postAuthRequest } from "@/lib/auth-request";
 import {
   getPasswordChecks,
   validateSignup,
@@ -21,6 +30,7 @@ const initialValues: SignupValues = {
 };
 
 type TextField = "name" | "email" | "password" | "confirmPassword";
+type Notice = { tone: "info" | "error"; text: string };
 
 function PasswordChecklist({ password }: { password: string }) {
   const checks = getPasswordChecks(password);
@@ -69,9 +79,11 @@ function PasswordChecklist({ password }: { password: string }) {
 }
 
 export function SignupForm() {
+  const router = useRouter();
   const [values, setValues] = useState<SignupValues>(initialValues);
   const [errors, setErrors] = useState<SignupErrors>({});
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -105,8 +117,9 @@ export function SignupForm() {
     });
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
 
     const nextErrors = validateSignup(values);
     setErrors(nextErrors);
@@ -137,9 +150,58 @@ export function SignupForm() {
       return;
     }
 
-    setNotice(
-      "Your details look good. Account creation isn't connected yet—secure sign-up with MongoDB comes in the next phase, so no account was created.",
-    );
+    setSubmitting(true);
+
+    const result = await postAuthRequest("/api/auth/signup", {
+      name: values.name,
+      email: values.email,
+      password: values.password,
+      confirmPassword: values.confirmPassword,
+      consent: values.consent,
+    });
+
+    if (result.ok) {
+      router.replace("/dashboard");
+      router.refresh();
+      return;
+    }
+
+    setSubmitting(false);
+
+    const fieldErrors = result.error.errors;
+    if (fieldErrors) {
+      const mapped: SignupErrors = {};
+      if (typeof fieldErrors.name === "string") mapped.name = fieldErrors.name;
+      if (typeof fieldErrors.email === "string") {
+        mapped.email = fieldErrors.email;
+      }
+      if (typeof fieldErrors.password === "string") {
+        mapped.password = fieldErrors.password;
+      }
+      if (typeof fieldErrors.confirmPassword === "string") {
+        mapped.confirmPassword = fieldErrors.confirmPassword;
+      }
+      if (typeof fieldErrors.consent === "string") {
+        mapped.consent = fieldErrors.consent;
+      }
+
+      if (Object.keys(mapped).length > 0) {
+        setErrors(mapped);
+        if (mapped.name) nameRef.current?.focus();
+        else if (mapped.email) emailRef.current?.focus();
+        else if (mapped.password) passwordRef.current?.focus();
+        else if (mapped.confirmPassword) confirmRef.current?.focus();
+        else consentRef.current?.focus();
+        return;
+      }
+    }
+
+    setNotice({
+      tone: "error",
+      text:
+        result.error.message ??
+        "We couldn't create your account right now. Please try again.",
+    });
   };
 
   return (
@@ -164,6 +226,7 @@ export function SignupForm() {
         noValidate
         onSubmit={handleSubmit}
         aria-label="Create your ElectriSave account"
+        aria-busy={submitting}
         className="mt-8 space-y-5"
       >
         <AuthField
@@ -242,6 +305,7 @@ export function SignupForm() {
               name="consent"
               type="checkbox"
               checked={values.consent}
+              disabled={submitting}
               onChange={(event) =>
                 updateField("consent", event.target.checked)
               }
@@ -272,17 +336,25 @@ export function SignupForm() {
           )}
         </div>
 
-        {notice && <FormNotice tone="info">{notice}</FormNotice>}
+        {notice && <FormNotice tone={notice.tone}>{notice.text}</FormNotice>}
 
         <button
           type="submit"
-          className="group flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#1a1d15]"
+          disabled={submitting}
+          className="group flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#1a1d15] disabled:cursor-wait disabled:opacity-75"
         >
-          Create free account
-          <ArrowRight
-            className="h-4 w-4 text-volt transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
+          {submitting ? "Creating account…" : "Create free account"}
+          {submitting ? (
+            <LoaderCircle
+              className="h-4 w-4 animate-spin text-volt motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          ) : (
+            <ArrowRight
+              className="h-4 w-4 text-volt transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          )}
         </button>
       </form>
 

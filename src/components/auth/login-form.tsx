@@ -2,9 +2,11 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Mail } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, LoaderCircle, Mail } from "lucide-react";
 import { AuthField, PasswordField } from "@/components/auth/auth-field";
 import { FormNotice } from "@/components/auth/form-notice";
+import { postAuthRequest } from "@/lib/auth-request";
 import {
   validateEmail,
   validateLogin,
@@ -14,12 +16,16 @@ import {
 
 const initialValues: LoginValues = { email: "", password: "" };
 
+type Notice = { tone: "info" | "error"; text: string };
+
 export function LoginForm() {
+  const router = useRouter();
   const [values, setValues] = useState<LoginValues>(initialValues);
   const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState<LoginErrors>({});
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -47,11 +53,13 @@ export function LoginForm() {
     });
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
 
     const nextErrors = validateLogin(values);
     setErrors(nextErrors);
+    setNotice(null);
 
     if (nextErrors.email) {
       emailRef.current?.focus();
@@ -64,9 +72,44 @@ export function LoginForm() {
     }
 
     setResetOpen(false);
-    setNotice(
-      "Your details look good. Login isn't connected yet—secure accounts with MongoDB are the next step, so no account was accessed.",
-    );
+    setSubmitting(true);
+
+    const result = await postAuthRequest("/api/auth/login", {
+      email: values.email,
+      password: values.password,
+      remember,
+    });
+
+    if (result.ok) {
+      router.replace("/dashboard");
+      router.refresh();
+      return;
+    }
+
+    setSubmitting(false);
+
+    const fieldErrors = result.error.errors;
+    if (fieldErrors) {
+      const mapped: LoginErrors = {};
+      if (typeof fieldErrors.email === "string") mapped.email = fieldErrors.email;
+      if (typeof fieldErrors.password === "string") {
+        mapped.password = fieldErrors.password;
+      }
+
+      if (mapped.email || mapped.password) {
+        setErrors(mapped);
+        if (mapped.email) emailRef.current?.focus();
+        else passwordRef.current?.focus();
+        return;
+      }
+    }
+
+    setNotice({
+      tone: "error",
+      text:
+        result.error.message ??
+        "We couldn't log you in right now. Please try again.",
+    });
   };
 
   return (
@@ -91,6 +134,7 @@ export function LoginForm() {
         noValidate
         onSubmit={handleSubmit}
         aria-label="Log in to ElectriSave"
+        aria-busy={submitting}
         className="mt-8 space-y-5"
       >
         <AuthField
@@ -134,6 +178,7 @@ export function LoginForm() {
                 name="remember"
                 type="checkbox"
                 checked={remember}
+                disabled={submitting}
                 onChange={(event) => setRemember(event.target.checked)}
                 className="h-4 w-4 shrink-0 cursor-pointer rounded accent-ink"
               />
@@ -157,30 +202,31 @@ export function LoginForm() {
               role="status"
               className="rounded-2xl border border-ink/10 bg-white/60 px-4 py-3 text-xs leading-relaxed text-ink/70"
             >
-              Password reset will be available once accounts are connected. For
-              now, you can{" "}
-              <Link
-                href="/signup"
-                className="font-semibold text-ink underline decoration-ink/30 underline-offset-2 transition-colors hover:decoration-ink"
-              >
-                create a free account
-              </Link>
-              .
+              Password reset isn&apos;t set up yet. Try your password again—if
+              it still doesn&apos;t work, resetting it here is coming soon.
             </p>
           )}
         </div>
 
-        {notice && <FormNotice tone="info">{notice}</FormNotice>}
+        {notice && <FormNotice tone={notice.tone}>{notice.text}</FormNotice>}
 
         <button
           type="submit"
-          className="group flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#1a1d15]"
+          disabled={submitting}
+          className="group flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#1a1d15] disabled:cursor-wait disabled:opacity-75"
         >
-          Log in
-          <ArrowRight
-            className="h-4 w-4 text-volt transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
+          {submitting ? "Logging in…" : "Log in"}
+          {submitting ? (
+            <LoaderCircle
+              className="h-4 w-4 animate-spin text-volt motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          ) : (
+            <ArrowRight
+              className="h-4 w-4 text-volt transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          )}
         </button>
       </form>
 
