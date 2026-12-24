@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #090a08;
+  --color-ink-soft: #12150f;
+  --color-ink-card: #171a13;
+  --color-volt: #f7d917;
+  --color-volt-soft: #ffe761;
+  --color-paper: #f3efe3;
+  --color-paper-deep: #e8e1cf;
+
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+:root {
+  --background: #090a08;
+  --foreground: #f7f4eb;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #f7d917;
+  color: #090a08;
+}
+
+:where(a, button, input, summary):focus-visible {
+  outline: 2px solid #f7d917;
+  outline-offset: 3px;
+}
+
+/* ---------- Reusable surface patterns ---------- */
+
+.bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.bg-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(9, 10, 8, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 10, 8, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Light form pages: paper base with a soft fading grid. */
+.auth-page {
+  color-scheme: light;
+}
+
+.auth-surface {
+  background-image:
+    radial-gradient(
+      ellipse 90% 65% at 75% 100%,
+      rgba(247, 217, 23, 0.16),
+      transparent 70%
+    ),
+    linear-gradient(to right, rgba(9, 10, 8, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 10, 8, 0.055) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    56px 56px,
+    56px 56px;
+}
+
+.auth-surface :where(a, button, input, summary):focus-visible {
+  outline-color: #090a08;
+  /* Keep the focus ring instant; Tailwind's transition-colors also eases
+     outline-color, which would start from the element's text color. */
+  transition-property: none;
+}
+
+.auth-surface input:-webkit-autofill,
+.auth-surface input:-webkit-autofill:hover,
+.auth-surface input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #090a08;
+  caret-color: #090a08;
+  box-shadow: 0 0 0 1000px #fbf9f3 inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.mask-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, black 15%, transparent 92%);
+  mask-image: linear-gradient(to bottom, black 15%, transparent 92%);
+}
+
+/* ---------- Marquee strip ---------- */
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 34s linear infinite;
+  will-change: transform;
+}
+
+/* ---------- Savings calculator range input ---------- */
+
+.range-ink {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #090a08 0%,
+    #090a08 var(--range-progress, 50%),
+    rgba(9, 10, 8, 0.14) var(--range-progress, 50%),
+    rgba(9, 10, 8, 0.14) 100%
+  );
+  cursor: pointer;
+}
+
+.range-ink::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #f7d917;
+  border: 3px solid #090a08;
+  box-shadow: 0 2px 0 rgba(9, 10, 8, 0.16);
+  transition: transform 150ms ease;
+}
+
+.range-ink::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #f7d917;
+  border: 3px solid #090a08;
+  box-shadow: 0 2px 0 rgba(9, 10, 8, 0.16);
+  transition: transform 150ms ease;
+}
+
+.range-ink:hover::-webkit-slider-thumb,
+.range-ink:active::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+
+.range-ink:hover::-moz-range-thumb,
+.range-ink:active::-moz-range-thumb {
+  transform: scale(1.08);
+}
+
+.range-ink:focus-visible {
+  outline: 2px solid #090a08;
+  outline-offset: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
